@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChillSense - Setting</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-nav">
+      <div class="brand-box">
+        <span class="logo-mark" aria-hidden="true">✕</span>
+        <span class="brand-name">ChillSense</span>
+      </div>
+      <nav class="top-links">
+        <a href="dashboard.html">Home</a>
+        <a href="setting.html" class="active">About</a>
+        <a href="login.html" id="topAuthLink">Login</a>
+      </nav>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <a href="dashboard.html" class="side-link">Dashboard</a>
+        <a href="configuration.html" class="side-link">Configuration</a>
+        <a href="history.html" class="side-link">History Logs</a>
+        <a href="setting.html" class="side-link active-page">Setting</a>
+        <button type="button" id="logoutBtn" class="side-link side-logout">Logout</button>
+      </aside>
+
+      <main class="main-panel">
+        <div class="page-header-row">
+          <h1 class="page-title">Setting</h1>
+        </div>
+
+        <section class="card-panel">
+          <div class="form-stack">
+            <div class="field-group">
+              <label for="networkConfigInput">Network Configuration</label>
+              <input type="text" id="networkConfigInput" value="Localhost + Firebase Realtime Database (chillsense-47c86)" />
+            </div>
+
+            <div class="field-group">
+              <label for="apiGatewayInput">Notification API Gateways</label>
+              <input type="text" id="apiGatewayInput" placeholder="SMTP Email API Key / Endpoint" />
+            </div>
+
+            <div class="field-group">
+              <label for="accountInput">Account Management</label>
+              <input type="text" id="accountInput" readonly />
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="saveSettingBtn" class="btn-primary">Save Settings</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="bottom-bar"></footer>
+  </div>
+
+  <script type="module" src="setting.js"></script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChillSense — Smart Chiller Temperature & Energy Monitoring</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-badge">CS</span>
+        <span class="brand-text">ChillSense</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#architecture">Hardware & Cloud</a>
+        <a href="../login/login.html" class="btn-nav">Login</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section with Animated Temperature Mockup -->
+  <section id="top" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">IoT Smart Chiller Telemetry • Free Firebase Cloud</span>
+        <h1>Real-Time Chiller Temperature &amp; Energy Monitoring</h1>
+        <p class="hero-desc">
+          Built for local retailers and small F&amp;B operators to track cooling performance,
+          audit compressor energy draw, and receive instant alert notifications without
+          costly subscriptions or mandatory mobile apps.
+        </p>
+        <div class="hero-actions">
+          <a href="#features" class="btn-secondary">Explore System</a>
+        </div>
+        <ul class="hero-highlights">
+          <li>DS18B20 Waterproof Temperature Probe</li>
+          <li>PZEM-004T Voltage, Current &amp; Power Audit</li>
+          <li>Free-Tier Firebase Realtime Sync</li>
+        </ul>
+      </div>
+
+      <!-- Animated Temperature Mockup Card -->
+      <div class="mockup-wrapper" aria-label="Live temperature mockup">
+        <div class="mockup-card">
+          <div class="mockup-header">
+            <div>
+              <span class="mockup-label">LIVE TELEMETRY MOCKUP</span>
+              <h2 class="mockup-device">chiller_01 • Display Chiller</h2>
+            </div>
+            <span id="mockStatusBadge" class="status-pill pill-normal">NORMAL</span>
+          </div>
+
+          <div class="temp-stage">
+            <div class="temp-ring" id="tempRing">
+              <div class="temp-readout">
+                <span id="mockTempValue">4.2</span>
+                <span class="temp-unit">°C</span>
+              </div>
+              <span id="mockTempState" class="temp-caption">Optimal Chilling</span>
+            </div>
+
+            <div class="thermometer-track" title="Temperature Scale (-2°C to 14°C)">
+              <div id="thermometerFill" class="thermometer-fill"></div>
+            </div>
+          </div>
+
+          <div class="mockup-metrics">
+            <div class="mini-stat">
+              <span>AC Voltage</span>
+              <strong id="mockVoltValue">238.0 V</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Current</span>
+              <strong id="mockCurrValue">2.15 A</strong>
+            </div>
+            <div class="mini-stat">
+              <span>Active Power</span>
+              <strong id="mockPowerValue">511.7 W</strong>
+            </div>
+          </div>
+
+          <div class="mockup-controls">
+            <button type="button" id="toggleMotionBtn" class="btn-chip active-chip">Auto Stream: ON</button>
+            <button type="button" id="presetNormalBtn" class="btn-chip">Normal (4.2°C)</button>
+            <button type="button" id="presetWarmBtn" class="btn-chip">High Temp (10.6°C)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Features -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Core Monitoring Capabilities</h2>
+        <p>Designed to prevent perishable stock spoilage and detect compressor strain early.</p>
+      </div>
+
+      <div class="cards-3">
+        <article class="info-card">
+          <h3>Real-Time Thermal Tracking</h3>
+          <p>
+            Continuous internal cooling loop readings from a waterproof DS18B20 probe to spot
+            sudden temperature rises or doors left ajar.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <h3>Electrical &amp; Energy Auditing</h3>
+          <p>
+            Monitors AC voltage, compressor current, and active power via PZEM-004T to
+            diagnose mechanical load and manage electricity costs.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <h3>Threshold Alerts &amp; History Logs</h3>
+          <p>
+            Configurable temperature and current limits with status banners, automated alerts,
+            and downloadable historical logs via free-tier Firebase.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hardware & Cloud Architecture -->
+  <section id="architecture" class="section section-alt">
+    <div class="container">
+      <div class="section-head">
+        <h2>Edge-to-Cloud Architecture</h2>
+        <p>Lightweight hardware paired with a browser-based web dashboard and Firebase Realtime Database.</p>
+      </div>
+
+      <div class="cards-2">
+        <div class="arch-box">
+          <h3>IoT Edge Layer</h3>
+          <p>
+            ESP32 microcontroller acquires DS18B20 temperature and PZEM-004T electrical
+            telemetry over Wi-Fi without requiring proprietary mobile apps.
+          </p>
+        </div>
+        <div class="arch-box">
+          <h3>Cloud &amp; Web Dashboard</h3>
+          <p>
+            Free-tier Firebase Realtime Database synchronizes live and historical records to the
+            browser dashboard for quick inspection and CSV export[cite: 7, 10, 16].
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>ChillSense • Smart Chiller Monitoring System</span>
+      <a href="../login/login.html">Sign In to Dashboard →</a>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

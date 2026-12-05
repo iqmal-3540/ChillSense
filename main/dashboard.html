@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChillSense - Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-nav">
+      <div class="brand-box">
+        <span class="logo-mark" aria-hidden="true">✕</span>
+        <span class="brand-name">ChillSense</span>
+      </div>
+      <nav class="top-links">
+        <a href="dashboard.html" class="active">Home</a>
+        <a href="setting.html">About</a>
+        <a href="login.html" id="topAuthLink">Login</a>
+      </nav>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <a href="dashboard.html" class="side-link active-page">Dashboard</a>
+        <a href="configuration.html" class="side-link">Configuration</a>
+        <a href="history.html" class="side-link">History Logs</a>
+        <a href="setting.html" class="side-link">Setting</a>
+        <button type="button" id="logoutBtn" class="side-link side-logout">Logout</button>
+      </aside>
+
+      <main class="main-panel">
+        <div class="page-header-row">
+          <h1 class="page-title">Dashboard</h1>
+          <span class="sync-badge">Firebase: <strong id="dbStatus">Connecting...</strong> | Last Update: <strong id="lastSyncTime">-</strong></span>
+        </div>
+
+        <!-- Status Banner -->
+        <section id="statusBanner" class="status-banner status-normal">
+          <h2 id="statusTitle">SYSTEM NORMAL</h2>
+          <p id="statusDesc" class="status-sub">All thermal and electrical parameters are within safe limits.</p>
+        </section>
+
+        <!-- Live Metrics -->
+        <section>
+          <h3 class="metrics-heading">Live Metrics</h3>
+
+          <div class="metrics-row-top">
+            <div class="metric-box">
+              <div class="metric-title">Temperature (°C)</div>
+              <div class="metric-num"><span id="tempVal">--</span> °C</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-title">AC Voltage (V)</div>
+              <div class="metric-num"><span id="voltVal">--</span> V</div>
+            </div>
+
+            <div class="metric-box">
+              <div class="metric-title">Current (A)</div>
+              <div class="metric-num"><span id="currVal">--</span> A</div>
+            </div>
+          </div>
+
+          <div class="metrics-row-bottom">
+            <div class="metric-box">
+              <div class="metric-title">Active Power (W)</div>
+              <div class="metric-num"><span id="powerVal">--</span> W</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="bottom-bar"></footer>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>

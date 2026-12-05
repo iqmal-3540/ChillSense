@@ -60,7 +60,7 @@ document.getElementById('loginForm').addEventListener('submit', async function (
 
         // Langkah 5: Arahkan ke Dashboard
         setTimeout(() => {
-            window.location.href = 'index.html';
+            window.location.href = '../main/dashboard.html';
         }, 1000);
 
     } catch (error) {

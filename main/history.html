@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChillSense - History Logs</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-nav">
+      <div class="brand-box">
+        <span class="logo-mark" aria-hidden="true">✕</span>
+        <span class="brand-name">ChillSense</span>
+      </div>
+      <nav class="top-links">
+        <a href="dashboard.html">Home</a>
+        <a href="setting.html">About</a>
+        <a href="login.html" id="topAuthLink">Login</a>
+      </nav>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <a href=".html" class="side-link">Dashboard</a>
+        <a href="configuration.html" class="side-link">Configuration</a>
+        <a href="history.html" class="side-link active-page">History Logs</a>
+        <a href="setting.html" class="side-link">Setting</a>
+        <button type="button" id="logoutBtn" class="side-link side-logout">Logout</button>
+      </aside>
+
+      <main class="main-panel">
+        <div class="page-header-row">
+          <h1 class="page-title">History Logs</h1>
+          <button type="button" id="exportCsvBtn" class="btn-primary">Export to CSV</button>
+        </div>
+
+        <section class="card-panel">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Temperature (°C)</th>
+                  <th>AC Voltage (V)</th>
+                  <th>Current (A)</th>
+                  <th>Active Power (W)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="logTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="bottom-bar"></footer>
+  </div>
+
+  <script type="module" src="history.js"></script>
+</body>
+</html>
