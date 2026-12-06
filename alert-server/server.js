@@ -1,0 +1,151 @@
+import "dotenv/config";
+import fs from "node:fs";
+import express from "express";
+import cors from "cors";
+import nodemailer from "nodemailer";
+import admin from "firebase-admin";
+import { classify, decide } from "./alert-logic.js";
+import { buildAlertEmail, buildRecoveryEmail, buildTestEmail } from "./email-templates.js";
+
+const env = process.env;
+
+function requireEnv(name) {
+  if (!env[name] || !env[name].trim()) {
+    console.error(`Missing ${name} in alert-server/.env (see .env.example)`);
+    process.exit(1);
+  }
+  return env[name].trim();
+}
+
+const GMAIL_USER = requireEnv("GMAIL_USER");
+const GMAIL_APP_PASSWORD = requireEnv("GMAIL_APP_PASSWORD").replace(/\s+/g, "");
+const DATABASE_URL = requireEnv("FIREBASE_DATABASE_URL");
+const CREDENTIALS_PATH = requireEnv("GOOGLE_APPLICATION_CREDENTIALS");
+
+const PORT = Number(env.PORT || 3001);
+const COOLDOWN_MS = Number(env.ALERT_COOLDOWN_MINUTES || 15) * 60_000;
+const SEND_RECOVERY = String(env.SEND_RECOVERY_EMAIL || "false").toLowerCase() === "true";
+const FALLBACK_EMAIL = (env.ALERT_FALLBACK_EMAIL || "").trim();
+const DEFAULTS = {
+  temp: Number(env.DEFAULT_TEMP_THRESHOLD || 8.0),
+  current: Number(env.DEFAULT_CURRENT_THRESHOLD || 5.0)
+};
+const ALLOWED_ORIGINS = (env.ALLOWED_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173").split(",").map((s) => s.trim()).filter(Boolean);
+
+// ---------- Firebase Admin ----------
+admin.initializeApp({
+  credential: admin.credential.cert(JSON.parse(fs.readFileSync(CREDENTIALS_PATH, "utf8"))),
+  databaseURL: DATABASE_URL
+});
+const db = admin.database();
+
+// ---------- Gmail SMTP ----------
+const transporter = nodemailer.createTransport({
+  host: "smtp.gmail.com",
+  port: 465,
+  secure: true,
+  auth: { user: GMAIL_USER, pass: GMAIL_APP_PASSWORD }
+});
+
+async function sendMail(to, { subject, text, html }) {
+  return transporter.sendMail({
+    from: `"${env.MAIL_FROM_NAME || "ChillSense Alerts"}" <${GMAIL_USER}>`,
+    to,
+    subject,
+    text,
+    html
+  });
+}
+
+// ---------- State ----------
+let allSettings = {}; // { chiller_01: { temp_threshold, current_threshold, alert_email }, ... }
+const deviceState = new Map(); // deviceId -> { level, lastSentAt }
+
+function recipientFor(deviceId) {
+  return (allSettings[deviceId]?.alert_email || "").trim() || FALLBACK_EMAIL;
+}
+
+async function handleReading(deviceId, data) {
+  if (!data || typeof data !== "object") return;
+
+  const result = classify(data, allSettings[deviceId], DEFAULTS);
+  const prev = deviceState.get(deviceId);
+  const { action, next } = decide(prev, result.level, Date.now(), { cooldownMs: COOLDOWN_MS, sendRecovery: SEND_RECOVERY });
+  deviceState.set(deviceId, next);
+
+  if (action === "none") return;
+
+  const to = recipientFor(deviceId);
+  if (!to) {
+    console.warn(`[${deviceId}] ${result.level} but no alert email set (Configuration page or ALERT_FALLBACK_EMAIL).`);
+    return;
+  }
+
+  const mail = action === "recovery" ? buildRecoveryEmail(deviceId, result, data) : buildAlertEmail(deviceId, result, data);
+  try {
+    await sendMail(to, mail);
+    console.log(`[${deviceId}] ${action === "recovery" ? "RECOVERY" : result.level} email sent to ${to}`);
+  } catch (err) {
+    console.error(`[${deviceId}] failed to send email: ${err.message}`);
+    if (action === "alert") {
+      // Retry in about a minute instead of waiting for the full cooldown.
+      deviceState.set(deviceId, { level: next.level, lastSentAt: Date.now() - COOLDOWN_MS + 60_000 });
+    }
+  }
+}
+
+// ---------- Firebase listeners ----------
+db.ref("settings").on("value", (snap) => {
+  allSettings = snap.val() || {};
+  console.log(`Settings loaded for ${Object.keys(allSettings).length} device(s).`);
+});
+
+// child_added also fires once for every existing device at startup.
+db.ref("live_data").on("child_added", (snap) => handleReading(snap.key, snap.val()));
+db.ref("live_data").on("child_changed", (snap) => handleReading(snap.key, snap.val()));
+
+// ---------- HTTP API ----------
+const app = express();
+app.use(cors({ origin: ALLOWED_ORIGINS }));
+app.use(express.json({ limit: "1kb" }));
+
+app.get("/health", (_req, res) => res.json({ ok: true }));
+
+let lastTestAt = 0;
+app.post("/api/test-email", async (req, res) => {
+  const to = String(req.body?.to || "").trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
+    return res.status(400).json({ ok: false, error: "Enter a valid email address." });
+  }
+
+  // Only allow addresses already saved as an alert email (stops the endpoint being used to spam others).
+  const known = new Set(
+    [...Object.values(allSettings).map((s) => (s?.alert_email || "").trim().toLowerCase()), FALLBACK_EMAIL.toLowerCase()].filter(Boolean)
+  );
+  if (!known.has(to.toLowerCase())) {
+    return res.status(403).json({ ok: false, error: "Save this email in Configuration first, then send the test." });
+  }
+
+  if (Date.now() - lastTestAt < 15_000) {
+    return res.status(429).json({ ok: false, error: "Please wait a few seconds before sending another test." });
+  }
+  lastTestAt = Date.now();
+
+  try {
+    await sendMail(to, buildTestEmail());
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Test email failed:", err.message);
+    res.status(502).json({ ok: false, error: "Could not send email. Check GMAIL_USER / GMAIL_APP_PASSWORD." });
+  }
+});
+
+// Localhost only: the server runs on your PC and is not meant to be exposed.
+app.listen(PORT, "127.0.0.1", () => {
+  console.log(`ChillSense alert server running on http://127.0.0.1:${PORT}`);
+  console.log(`Cooldown: ${COOLDOWN_MS / 60_000} min | Recovery emails: ${SEND_RECOVERY}`);
+  transporter.verify().then(
+    () => console.log("Gmail SMTP connection OK."),
+    (err) => console.error("Gmail SMTP check failed:", err.message)
+  );
+});

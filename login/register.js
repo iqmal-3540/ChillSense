@@ -1,27 +1,18 @@
 // ==========================================
 // 1. Import Modul Firebase SDK (Auth & Realtime Database)
 // ==========================================
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { app } from "../main/firebase-config.js";
 import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 // ==========================================
 // 2. Konfigurasi Firebase Projek ChillSense Anda
 // ==========================================
-const firebaseConfig = {
-    apiKey: "AIzaSyDAQOhkSScedIbK1CD3lUA2CdcCgCKXKho",
-    authDomain: "chillsense-47c86.firebaseapp.com",
-    databaseURL: "https://chillsense-47c86-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "chillsense-47c86",
-    storageBucket: "chillsense-47c86.firebasestorage.app",
-    messagingSenderId: "864056037660",
-    appId: "1:864056037660:web:14d87d5cf5690bf0f2aad9"
-};
+// Firebase config now lives in main/firebase-config.js (reads from .env)
 
 // ==========================================
 // 3. Inisialisasi Firebase Auth & Realtime Database
 // ==========================================
-const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 

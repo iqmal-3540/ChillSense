@@ -58,3 +58,32 @@ async function pushSimulation(temp, volt, curr) {
 document.getElementById("simNormalBtn").addEventListener("click", () => pushSimulation(4.2, 238.0, 2.10));
 document.getElementById("simWarningBtn").addEventListener("click", () => pushSimulation(10.5, 238.0, 2.30));
 document.getElementById("simCriticalBtn").addEventListener("click", () => pushSimulation(6.0, 238.0, 6.50));
+
+// ---- Send test email (needs the local alert-server running) ----
+const ALERT_SERVER_URL = import.meta.env.VITE_ALERT_SERVER_URL || "http://localhost:3001";
+
+document.getElementById("testEmailBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("testEmailBtn");
+  const to = document.getElementById("alertEmailInput").value.trim();
+  if (!to) {
+    alert("Enter and save an alert email first.");
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Sending...";
+  try {
+    const res = await fetch(`${ALERT_SERVER_URL}/api/test-email`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ to })
+    });
+    const out = await res.json().catch(() => ({}));
+    alert(res.ok ? `Test email sent to ${to}.` : out.error || "Failed to send test email.");
+  } catch {
+    alert("Cannot reach the alert server. Start it with: cd alert-server && npm start");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Send test email";
+  }
+});

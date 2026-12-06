@@ -47,6 +47,9 @@ build/Release
 # Dependency directories
 node_modules/
 
+# Vite production output
+dist/
+
 # Optional npm cache directory
 .npm
 
@@ -62,8 +65,14 @@ node_modules/
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variables file
+# dotenv environment variables file (keep .env.example committed)
 .env
+.env.*
+!.env.example
+
+# Firebase Admin service account key (alert-server)
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
 
 # dataconnect generated files
 .dataconnect
