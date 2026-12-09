@@ -16,13 +16,13 @@
       <nav class="top-links">
         <a href="dashboard.html">Home</a>
         <a href="setting.html">About</a>
-        <a href="login.html" id="topAuthLink">Login</a>
+        <a href="../login/login.html" id="topAuthLink">Login</a>
       </nav>
     </header>
 
     <div class="workspace">
       <aside class="sidebar">
-        <a href=".html" class="side-link">Dashboard</a>
+        <a href="dashboard.html" class="side-link">Dashboard</a>
         <a href="configuration.html" class="side-link">Configuration</a>
         <a href="history.html" class="side-link active-page">History Logs</a>
         <a href="setting.html" class="side-link">Setting</a>
@@ -32,6 +32,10 @@
       <main class="main-panel">
         <div class="page-header-row">
           <h1 class="page-title">History Logs</h1>
+          <div class="chiller-picker">
+            <label for="deviceSelect">Chiller</label>
+            <select id="deviceSelect"></select>
+          </div>
           <button type="button" id="exportCsvBtn" class="btn-primary">Export to CSV</button>
         </div>
 
@@ -40,7 +44,8 @@
             <table>
               <thead>
                 <tr>
-                  <th>Timestamp</th>
+                  <th>Timestamp (GMT+8)</th>
+                  <th>Chiller</th>
                   <th>Temperature (°C)</th>
                   <th>AC Voltage (V)</th>
                   <th>Current (A)</th>

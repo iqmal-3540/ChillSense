@@ -1,10 +1,16 @@
 # ChillSense alert server
 
-Watches Firebase `live_data/*` and emails the address saved in `settings/<device>/alert_email`
-(Configuration page) when a threshold is exceeded.
+Watches Firebase `live_data/*`. When a chiller goes over its limits it emails the address saved for
+THAT chiller (Configuration page -> `settings/<chiller>/alert_email`) and writes `alert_status/<chiller>`
+so the dashboard can show "Alert email sent...".
 
-1. `cd alert-server && npm install`
-2. `cp .env.example .env` and fill in Gmail App Password + Firebase values
-3. Put the Firebase service account key at `alert-server/serviceAccountKey.json`
-4. `npm start` (keep it running while you want alerts)
-5. `npm test` runs the alert-rule unit tests
+## First time
+1. In the project root run `npm install` (this also installs alert-server).
+2. Copy `alert-server/.env.example` to `alert-server/.env` and fill in the Gmail App Password and Firebase URL.
+3. Save the Firebase service account key as `alert-server/serviceAccountKey.json`.
+
+## Run
+- Everything together: `npm run dev:all` (website + alert server)
+- Alert server only: `npm run alerts`
+- Windows auto-start at login: double-click `install-autostart.bat` (undo with `remove-autostart.bat`). Log: `alerts.log`
+- Tests: `cd alert-server && npm test`

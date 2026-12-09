@@ -1,3 +1,5 @@
+import { formatLocal, displayLabel } from "./time.js";
+
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -16,6 +18,8 @@ function wrap(level, title, intro, rowsHtml) {
 }
 
 export function buildAlertEmail(deviceId, result, data) {
+  const tz = displayLabel();
+  const when = `${formatLocal(data?.timestamp)} (${tz})`;
   const { level, reasons, temp, curr, tempLimit, currLimit } = result;
   const reasonText = reasons
     .map((r) => `${r.label}: ${r.value.toFixed(r.unit === "A" ? 2 : 1)} ${r.unit} (limit ${r.limit} ${r.unit})`)
@@ -33,7 +37,7 @@ export function buildAlertEmail(deviceId, result, data) {
     `Current: ${curr.toFixed(2)} A (limit ${currLimit})`,
     `Voltage: ${volt.toFixed(1)} V`,
     `Active power: ${power.toFixed(1)} W`,
-    `Reading time: ${data?.timestamp ?? "-"}`
+    `Reading time: ${when}`
   ].join("\n");
 
   const rows =
@@ -46,7 +50,7 @@ export function buildAlertEmail(deviceId, result, data) {
     row("Current", `${curr.toFixed(2)} A (limit ${currLimit})`) +
     row("Voltage", `${volt.toFixed(1)} V`) +
     row("Active power", `${power.toFixed(1)} W`) +
-    row("Reading time", data?.timestamp ?? "-");
+    row("Reading time", when);
 
   const title = level === "CRITICAL" ? "CRITICAL ALERT" : "WARNING";
   return { subject, text, html: wrap(level, `${title}: ${deviceId}`, reasonText, rows) };
@@ -54,18 +58,19 @@ export function buildAlertEmail(deviceId, result, data) {
 
 export function buildRecoveryEmail(deviceId, result, data) {
   const { temp, curr } = result;
+  const when = `${formatLocal(data?.timestamp)} (${displayLabel()})`;
   const subject = `[RESOLVED] ChillSense: ${deviceId} is back to normal`;
-  const text = `${deviceId} is back within safe limits.\nTemperature: ${temp.toFixed(1)} C\nCurrent: ${curr.toFixed(2)} A\nReading time: ${data?.timestamp ?? "-"}`;
+  const text = `${deviceId} is back within safe limits.\nTemperature: ${temp.toFixed(1)} C\nCurrent: ${curr.toFixed(2)} A\nReading time: ${when}`;
   const rows =
     row("Device", deviceId) +
     row("Temperature", `${temp.toFixed(1)} °C`) +
     row("Current", `${curr.toFixed(2)} A`) +
-    row("Reading time", data?.timestamp ?? "-");
+    row("Reading time", when);
   return { subject, text, html: wrap("NORMAL", `Resolved: ${deviceId}`, "All parameters are back within safe limits.", rows) };
 }
 
 export function buildTestEmail() {
   const subject = "ChillSense: test email";
   const text = "This is a test email from your ChillSense alert server. Email alerts are working.";
-  return { subject, text, html: wrap("TEST", "Test email", text, row("Sent at", new Date().toISOString())) };
+  return { subject, text, html: wrap("TEST", "Test email", text, row("Sent at", `${formatLocal(new Date())} (${displayLabel()})`)) };
 }

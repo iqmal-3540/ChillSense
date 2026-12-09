@@ -16,7 +16,7 @@
       <nav class="top-links">
         <a href="dashboard.html">Home</a>
         <a href="setting.html">About</a>
-        <a href="login.html" id="topAuthLink">Login</a>
+        <a href="../login/login.html" id="topAuthLink">Login</a>
       </nav>
     </header>
 
@@ -38,6 +38,24 @@
           <h3>Safety Threshold Settings</h3>
           <div class="form-stack">
             <div class="field-group">
+              <label for="deviceSelect">Chiller</label>
+              <select id="deviceSelect"></select>
+            </div>
+
+            <div class="field-group">
+              <label for="newChillerInput">Add a new chiller (ID from your device, e.g. chiller_02)</label>
+              <div class="inline-add">
+                <input type="text" id="newChillerInput" placeholder="chiller_02" maxlength="40" />
+                <button type="button" id="addChillerBtn" class="btn-outline">Add</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="chillerNameInput">Chiller name (optional)</label>
+              <input type="text" id="chillerNameInput" placeholder="Walk-in chiller A" maxlength="60" />
+            </div>
+
+            <div class="field-group">
               <label for="tempLimitInput">Max Temperature Limit (°C)</label>
               <input type="number" id="tempLimitInput" step="0.1" value="8.0" />
             </div>
@@ -48,7 +66,7 @@
             </div>
 
             <div class="field-group">
-              <label for="alertEmailInput">Alert Email</label>
+              <label for="alertEmailInput">Alert Email (the owner of this chiller)</label>
               <input type="email" id="alertEmailInput" placeholder="retailer@example.com" />
             </div>
 
@@ -60,7 +78,7 @@
         </section>
 
         <section class="card-panel">
-          <h3>Hardware Simulation (Testing)</h3>
+          <h3>Hardware Simulation (Testing) - <span id="simTarget">selected chiller</span></h3>
           <div class="btn-row">
             <button type="button" id="simNormalBtn" class="btn-outline">Simulate Normal</button>
             <button type="button" id="simWarningBtn" class="btn-outline">Simulate High Temp</button>

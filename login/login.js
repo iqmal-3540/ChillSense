@@ -1,6 +1,6 @@
 // ==========================================
 // 1. Import Modul Firebase SDK (Versi Modular v10)
-// =========================================
+// ==========================================
 import { app } from "../main/firebase-config.js";
 import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -68,6 +68,8 @@ document.getElementById('loginForm').addEventListener('submit', async function (
             showAlert('Invalid email or password', 'alert-error');
         } else if (error.code === 'auth/too-many-requests') {
             showAlert('Too many attempts. Please try again later.', 'alert-error');
+        } else if (error.code === 'auth/invalid-api-key' || error.code === 'auth/api-key-not-valid.-please-pass-a-valid-api-key.') {
+            showAlert('Firebase API key is missing or invalid. Check the .env file and restart npm run dev.', 'alert-error');
         } else if (error.code === 'auth/network-request-failed') {
             // Exception 3: Rangkaian gagal
             showAlert('Network error, please try again', 'alert-error');

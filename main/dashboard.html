@@ -16,7 +16,7 @@
       <nav class="top-links">
         <a href="dashboard.html" class="active">Home</a>
         <a href="setting.html">About</a>
-        <a href="login.html" id="topAuthLink">Login</a>
+        <a href="../login/login.html" id="topAuthLink">Login</a>
       </nav>
     </header>
 
@@ -32,6 +32,10 @@
       <main class="main-panel">
         <div class="page-header-row">
           <h1 class="page-title">Dashboard</h1>
+          <div class="chiller-picker">
+            <label for="deviceSelect">Chiller</label>
+            <select id="deviceSelect"></select>
+          </div>
           <span class="sync-badge">Firebase: <strong id="dbStatus">Connecting...</strong> | Last Update: <strong id="lastSyncTime">-</strong></span>
         </div>
 
@@ -40,6 +44,8 @@
           <h2 id="statusTitle">SYSTEM NORMAL</h2>
           <p id="statusDesc" class="status-sub">All thermal and electrical parameters are within safe limits.</p>
         </section>
+
+        <section id="alertNotice" class="alert-notice" hidden></section>
 
         <!-- Live Metrics -->
         <section>

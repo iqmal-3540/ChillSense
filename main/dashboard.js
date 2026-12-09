@@ -1,38 +1,74 @@
 import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { db, initNavigationAuth } from "./firebase-config.js";
+import { DEFAULT_DEVICE, getSelectedDevice, setSelectedDevice, watchDevices, fillSelect } from "./chillers.js";
+import { toGmt8, DISPLAY_TZ_LABEL } from "./time.js";
 
 initNavigationAuth();
 
+const EMPTY_TELEMETRY = { current_temp: 0, voltage: 0, current_draw: 0, active_power: 0, timestamp: "-" };
+
+let deviceId = "";
 let tempThreshold = 8.0;
 let currThreshold = 5.0;
-let latestTelemetry = {
-  current_temp: 0,
-  voltage: 0,
-  current_draw: 0,
-  active_power: 0,
-  timestamp: "-"
-};
+let latestTelemetry = { ...EMPTY_TELEMETRY };
+let alertStatus = null;
+let currentLevel = "NORMAL";
+let unsubscribers = [];
 
 const dbStatusEl = document.getElementById("dbStatus");
+const selectEl = document.getElementById("deviceSelect");
 
-onValue(ref(db, "settings/chiller_01"), (snapshot) => {
-  if (snapshot.exists()) {
-    const data = snapshot.val();
-    tempThreshold = Number(data.temp_threshold ?? 8.0);
-    currThreshold = Number(data.current_threshold ?? 5.0);
-    renderDashboard(latestTelemetry);
-  }
+watchDevices((ids, settings) => {
+  if (ids.length === 0) ids = [DEFAULT_DEVICE];
+  const saved = getSelectedDevice();
+  const wanted = ids.includes(deviceId) ? deviceId : ids.includes(saved) ? saved : ids[0];
+  fillSelect(selectEl, ids, settings, wanted);
+  if (wanted !== deviceId) selectDevice(wanted);
 });
 
-onValue(ref(db, "live_data/chiller_01"), (snapshot) => {
-  dbStatusEl.textContent = "Connected";
-  if (snapshot.exists()) {
-    latestTelemetry = snapshot.val();
-    renderDashboard(latestTelemetry);
-  }
-}, () => {
-  dbStatusEl.textContent = "Connection Error";
-});
+selectEl.addEventListener("change", () => selectDevice(selectEl.value));
+
+function selectDevice(id) {
+  deviceId = id;
+  setSelectedDevice(id);
+  unsubscribers.forEach((off) => off());
+  unsubscribers = [];
+
+  tempThreshold = 8.0;
+  currThreshold = 5.0;
+  latestTelemetry = { ...EMPTY_TELEMETRY };
+  alertStatus = null;
+  renderDashboard(latestTelemetry);
+
+  unsubscribers.push(
+    onValue(ref(db, `settings/${id}`), (snapshot) => {
+      const data = snapshot.val() || {};
+      tempThreshold = Number(data.temp_threshold ?? 8.0);
+      currThreshold = Number(data.current_threshold ?? 5.0);
+      renderDashboard(latestTelemetry);
+    })
+  );
+
+  unsubscribers.push(
+    onValue(
+      ref(db, `live_data/${id}`),
+      (snapshot) => {
+        dbStatusEl.textContent = "Connected";
+        latestTelemetry = snapshot.exists() ? snapshot.val() : { ...EMPTY_TELEMETRY };
+        renderDashboard(latestTelemetry);
+      },
+      () => { dbStatusEl.textContent = "Connection Error"; }
+    )
+  );
+
+  // Written by the alert server whenever it sends (or fails to send) an alert email.
+  unsubscribers.push(
+    onValue(ref(db, `alert_status/${id}`), (snapshot) => {
+      alertStatus = snapshot.exists() ? snapshot.val() : null;
+      renderAlertNotice();
+    })
+  );
+}
 
 function renderDashboard(data) {
   const temp = Number(data.current_temp ?? 0);
@@ -44,23 +80,47 @@ function renderDashboard(data) {
   document.getElementById("voltVal").textContent = volt.toFixed(1);
   document.getElementById("currVal").textContent = curr.toFixed(2);
   document.getElementById("powerVal").textContent = power.toFixed(1);
-  document.getElementById("lastSyncTime").textContent = data.timestamp || new Date().toLocaleTimeString();
+  document.getElementById("lastSyncTime").textContent =
+    data.timestamp && data.timestamp !== "-" ? `${toGmt8(data.timestamp)} (${DISPLAY_TZ_LABEL})` : "-";
 
   const banner = document.getElementById("statusBanner");
   const title = document.getElementById("statusTitle");
   const desc = document.getElementById("statusDesc");
 
   if (curr > currThreshold) {
+    currentLevel = "CRITICAL";
     banner.className = "status-banner status-critical";
     title.textContent = "CRITICAL OVERLOAD";
     desc.textContent = `Current (${curr.toFixed(2)}A) exceeded limit (${currThreshold}A).`;
   } else if (temp > tempThreshold) {
+    currentLevel = "WARNING";
     banner.className = "status-banner status-warning";
     title.textContent = "TEMPERATURE WARNING";
     desc.textContent = `Temperature (${temp.toFixed(1)}°C) exceeded limit (${tempThreshold}°C).`;
   } else {
+    currentLevel = "NORMAL";
     banner.className = "status-banner status-normal";
     title.textContent = "SYSTEM NORMAL";
     desc.textContent = "All thermal and electrical parameters are within safe limits.";
+  }
+  renderAlertNotice();
+}
+
+function renderAlertNotice() {
+  const box = document.getElementById("alertNotice");
+  if (currentLevel === "NORMAL") {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  box.classList.remove("alert-failed");
+
+  if (!alertStatus) {
+    box.textContent = "No alert email recorded yet. If this stays, check that the alert server is running (npm run alerts).";
+  } else if (alertStatus.ok) {
+    box.textContent = `Alert email sent to ${alertStatus.sent_to} at ${toGmt8(alertStatus.sent_at)} (${DISPLAY_TZ_LABEL}).`;
+  } else {
+    box.classList.add("alert-failed");
+    box.textContent = `Alert email NOT sent: ${alertStatus.error || "unknown error"} (${toGmt8(alertStatus.sent_at)} ${DISPLAY_TZ_LABEL}).`;
   }
 }

@@ -6,6 +6,7 @@ import nodemailer from "nodemailer";
 import admin from "firebase-admin";
 import { classify, decide } from "./alert-logic.js";
 import { buildAlertEmail, buildRecoveryEmail, buildTestEmail } from "./email-templates.js";
+import { utcStamp } from "./time.js";
 
 const env = process.env;
 
@@ -23,7 +24,7 @@ const DATABASE_URL = requireEnv("FIREBASE_DATABASE_URL");
 const CREDENTIALS_PATH = requireEnv("GOOGLE_APPLICATION_CREDENTIALS");
 
 const PORT = Number(env.PORT || 3001);
-const COOLDOWN_MS = Number(env.ALERT_COOLDOWN_MINUTES || 15) * 60_000;
+const COOLDOWN_MS = Number(env.ALERT_COOLDOWN_MINUTES || 5) * 60_000;
 const SEND_RECOVERY = String(env.SEND_RECOVERY_EMAIL || "false").toLowerCase() === "true";
 const FALLBACK_EMAIL = (env.ALERT_FALLBACK_EMAIL || "").trim();
 const DEFAULTS = {
@@ -65,6 +66,24 @@ function recipientFor(deviceId) {
   return (allSettings[deviceId]?.alert_email || "").trim() || FALLBACK_EMAIL;
 }
 
+function chillerLabel(deviceId) {
+  const name = (allSettings[deviceId]?.name || "").trim();
+  return name ? `${name} (${deviceId})` : deviceId;
+}
+
+// Shown on the dashboard ("Alert email sent to ... at ...").
+function writeStatus(deviceId, status) {
+  db.ref(`alert_status/${deviceId}`)
+    .set({ ...status, sent_at: utcStamp() })
+    .catch((err) => console.error(`[${deviceId}] could not write alert_status: ${err.message}`));
+}
+
+function clearStatus(deviceId) {
+  db.ref(`alert_status/${deviceId}`)
+    .remove()
+    .catch((err) => console.error(`[${deviceId}] could not clear alert_status: ${err.message}`));
+}
+
 async function handleReading(deviceId, data) {
   if (!data || typeof data !== "object") return;
 
@@ -73,21 +92,29 @@ async function handleReading(deviceId, data) {
   const { action, next } = decide(prev, result.level, Date.now(), { cooldownMs: COOLDOWN_MS, sendRecovery: SEND_RECOVERY });
   deviceState.set(deviceId, next);
 
+  // Back to normal (or first reading after the server started): remove the old dashboard notice.
+  if (result.level === "NORMAL" && (!prev || prev.level !== "NORMAL")) clearStatus(deviceId);
+
   if (action === "none") return;
 
+  const label = chillerLabel(deviceId);
+  const reasonText = result.reasons.map((r) => r.label).join(" + ");
   const to = recipientFor(deviceId);
   if (!to) {
     console.warn(`[${deviceId}] ${result.level} but no alert email set (Configuration page or ALERT_FALLBACK_EMAIL).`);
+    if (action === "alert") writeStatus(deviceId, { ok: false, level: result.level, reasons: reasonText, error: "No alert email saved for this chiller" });
     return;
   }
 
-  const mail = action === "recovery" ? buildRecoveryEmail(deviceId, result, data) : buildAlertEmail(deviceId, result, data);
+  const mail = action === "recovery" ? buildRecoveryEmail(label, result, data) : buildAlertEmail(label, result, data);
   try {
     await sendMail(to, mail);
     console.log(`[${deviceId}] ${action === "recovery" ? "RECOVERY" : result.level} email sent to ${to}`);
+    if (action === "alert") writeStatus(deviceId, { ok: true, level: result.level, reasons: reasonText, sent_to: to });
   } catch (err) {
     console.error(`[${deviceId}] failed to send email: ${err.message}`);
     if (action === "alert") {
+      writeStatus(deviceId, { ok: false, level: result.level, reasons: reasonText, sent_to: to, error: "Email failed - check the alert server window" });
       // Retry in about a minute instead of waiting for the full cooldown.
       deviceState.set(deviceId, { level: next.level, lastSentAt: Date.now() - COOLDOWN_MS + 60_000 });
     }
@@ -141,11 +168,15 @@ app.post("/api/test-email", async (req, res) => {
 });
 
 // Localhost only: the server runs on your PC and is not meant to be exposed.
+// Listen on IPv4 AND IPv6 loopback, because the browser may resolve "localhost" to either one.
 app.listen(PORT, "127.0.0.1", () => {
-  console.log(`ChillSense alert server running on http://127.0.0.1:${PORT}`);
+  console.log(`ChillSense alert server running on http://localhost:${PORT}`);
   console.log(`Cooldown: ${COOLDOWN_MS / 60_000} min | Recovery emails: ${SEND_RECOVERY}`);
   transporter.verify().then(
     () => console.log("Gmail SMTP connection OK."),
     (err) => console.error("Gmail SMTP check failed:", err.message)
   );
+});
+app.listen(PORT, "::1").on("error", () => {
+  /* IPv6 loopback not available on this PC - IPv4 is enough */
 });

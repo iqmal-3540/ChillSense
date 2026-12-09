@@ -419,3 +419,38 @@ tbody tr:nth-child(even) {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ---- Chiller picker, alert notice (multi-chiller + email alerts) ---- */
+.field-group select {
+  padding: 10px 12px;
+  border: 1.5px solid var(--fresh-sky);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--yale-blue);
+  font-size: 14px;
+}
+.field-group select:focus { outline: none; border-color: var(--yale-blue); }
+.inline-add { display: flex; gap: 8px; }
+.inline-add input { flex: 1; }
+.chiller-picker { display: flex; align-items: center; gap: 8px; }
+.chiller-picker label { font-size: 13px; font-weight: 700; color: var(--yale-blue); }
+.chiller-picker select {
+  padding: 8px 10px;
+  border: 1.5px solid var(--fresh-sky);
+  border-radius: 7px;
+  background: #ffffff;
+  color: var(--yale-blue);
+  font-size: 14px;
+}
+.alert-notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #e8f1ff;
+  border: 1px solid var(--fresh-sky);
+  color: var(--yale-blue);
+}
+.alert-notice.alert-failed { background: #fdecea; border-color: #e57373; color: #b71c1c; }
+.alert-notice[hidden] { display: none; }
