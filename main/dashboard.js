@@ -76,7 +76,7 @@ function renderDashboard(data) {
   const curr = Number(data.current_draw ?? 0);
   const power = Number(data.active_power ?? volt * curr);
 
-  document.getElementById("tempVal").textContent = temp.toFixed(1);
+  // tempVal is set inside renderTempGauge()
   document.getElementById("voltVal").textContent = volt.toFixed(1);
   document.getElementById("currVal").textContent = curr.toFixed(2);
   document.getElementById("powerVal").textContent = power.toFixed(1);
@@ -124,12 +124,18 @@ function setArc(name, value, max, danger = false) {
 function renderTempGauge(data, temp) {
   const hasData = !data.empty && data.current_temp != null; // timestamp not required
   const warm = hasData && temp > tempThreshold;
-  // Map -2..40°C to bar height (12%..95%)
-  const pct = hasData ? Math.max(12, Math.min(95, ((temp + 2) / 42) * 100)) : 0;
+
+  // Same scale as the landing page: -2..14°C -> bar height 12%..95%
+  const clamped = Math.max(-2, Math.min(14, temp));
+  const pct = hasData ? Math.max(12, Math.min(95, ((clamped + 2) / 16) * 100)) : 0;
+
   const fill = document.getElementById("thermometerFill");
+  const ring = document.getElementById("tempRing");
 
   fill.style.height = `${pct}%`;
   fill.classList.toggle("is-warm", warm);
+  ring.classList.toggle("is-warm", warm);
+
   document.getElementById("tempVal").textContent = hasData ? temp.toFixed(1) : "--";
   document.getElementById("gaugeState").textContent =
     !hasData ? "Waiting for data" : warm ? "Above Threshold" : "Optimal Chilling";

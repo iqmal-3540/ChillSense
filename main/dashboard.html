@@ -54,6 +54,23 @@
         </div>
 
         <section class="gauge-grid">
+          <!-- Temperature: same ring + bar as landing page (full-width card) -->
+          <div class="metric-box temp-card">
+            <div class="metric-title">Temperature</div>
+            <div class="temp-stage">
+              <div class="temp-ring" id="tempRing">
+                <div class="temp-readout">
+                  <span id="tempVal">--</span><span class="temp-unit">°C</span>
+                </div>
+                <span id="gaugeState" class="temp-caption">Waiting for data</span>
+              </div>
+
+              <div class="thermometer-track" title="Temperature Scale (-2°C to 14°C)">
+                <div id="thermometerFill" class="thermometer-fill"></div>
+              </div>
+            </div>
+          </div>
+
           <div class="metric-box">
             <div class="metric-title">AC Voltage</div>
             <svg class="gauge" viewBox="0 0 200 110" aria-hidden="true">
@@ -80,18 +97,6 @@
             </svg>
             <div class="gauge-num"><span id="powerVal">--</span> W</div>
             <div class="gauge-scale"><span>0</span><span id="powerMax">-</span></div>
-          </div>
-          <div class="metric-box">
-            <div class="metric-title">Temperature</div>
-            <div class="temp-stage">
-              <div class="thermometer-track" title="Temperature Scale (-2°C to 40°C)">
-                <div id="thermometerFill" class="thermometer-fill"></div>
-              </div>
-              <div>
-                <div class="gauge-num"><span id="tempVal">--</span> °C</div>
-                <span id="gaugeState" class="temp-caption">Waiting for data</span>
-              </div>
-            </div>
           </div>
         </section>
       </main>
