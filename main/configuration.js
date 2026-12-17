@@ -16,6 +16,63 @@ let knownSettings = {};
 const unsavedIds = new Set(); // chillers added here but not saved to Firebase yet
 let stopSettingsListener = null;
 
+// ---- Quick Setup presets (starting estimates: confirm with real chiller readings) ----
+const TYPES = [
+  { icon: "🍰", name: "Cake shop", hint: "Cakes and pastries", temp: 5 },
+  { icon: "🛒", name: "Grocery / Runcit", hint: "Drinks and packed goods", temp: 8 },
+  { icon: "🥛", name: "Dairy", hint: "Milk, cheese, yogurt", temp: 4 },
+  { icon: "🥩", name: "Meat / Seafood", hint: "Raw fresh items", temp: 4 }
+];
+const SIZES = [
+  { name: "Small (1 door)", curr: 3 },
+  { name: "Medium (2 doors)", curr: 5 },
+  { name: "Large (3+ doors)", curr: 8 }
+];
+
+let pickedType = null;
+let pickedSize = null;
+const summaryEl = document.getElementById("presetSummary");
+
+function makeButton(parent, className, parts, onClick) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = className;
+  parts.forEach(([cls, text]) => {
+    const span = document.createElement("span");
+    span.className = cls;
+    span.textContent = text;
+    btn.appendChild(span);
+  });
+  btn.addEventListener("click", () => {
+    [...parent.children].forEach((b) => b.classList.toggle("selected", b === btn));
+    onClick();
+    applyPreset();
+  });
+  parent.appendChild(btn);
+}
+
+TYPES.forEach((t) =>
+  makeButton(document.getElementById("presetGrid"), "preset-card",
+    [["preset-icon", t.icon], ["preset-name", t.name], ["preset-hint", t.hint]],
+    () => { pickedType = t; }));
+
+SIZES.forEach((z) =>
+  makeButton(document.getElementById("sizeSeg"), "seg-btn", [["", z.name]], () => { pickedSize = z; }));
+
+function applyPreset() {
+  if (pickedType) tempEl.value = pickedType.temp;
+  if (pickedSize) currEl.value = pickedSize.curr;
+  summaryEl.hidden = false;
+  summaryEl.textContent = `Max temperature ${tempEl.value}°C, max current ${currEl.value} A. Press Save to apply.`;
+}
+
+function resetPreset() {
+  pickedType = null;
+  pickedSize = null;
+  summaryEl.hidden = true;
+  document.querySelectorAll(".preset-card, .seg-btn").forEach((b) => b.classList.remove("selected"));
+}
+
 watchDevices((ids, settings) => {
   knownSettings = settings;
   knownIds = [...new Set([...ids, ...unsavedIds])].sort();
@@ -31,6 +88,7 @@ selectEl.addEventListener("change", () => selectDevice(selectEl.value));
 
 function selectDevice(id) {
   deviceId = id;
+  resetPreset(); // a preset belongs to one chiller only
   setSelectedDevice(id);
   document.getElementById("simTarget").textContent = id;
 

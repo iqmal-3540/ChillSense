@@ -48,31 +48,49 @@
 
         <section id="alertNotice" class="alert-notice" hidden></section>
 
-        <!-- Live Metrics -->
-        <section>
-          <h3 class="metrics-heading">Live Metrics</h3>
+        <div class="mockup-header">
+          <h2 class="mockup-device" id="gaugeDevice">-</h2>
+          <span id="gaugeBadge" class="status-pill pill-waiting">WAITING</span>
+        </div>
 
-          <div class="metrics-row-top">
-            <div class="metric-box">
-              <div class="metric-title">Temperature (°C)</div>
-              <div class="metric-num"><span id="tempVal">--</span> °C</div>
-            </div>
-
-            <div class="metric-box">
-              <div class="metric-title">AC Voltage (V)</div>
-              <div class="metric-num"><span id="voltVal">--</span> V</div>
-            </div>
-
-            <div class="metric-box">
-              <div class="metric-title">Current (A)</div>
-              <div class="metric-num"><span id="currVal">--</span> A</div>
-            </div>
+        <section class="gauge-grid">
+          <div class="metric-box">
+            <div class="metric-title">AC Voltage</div>
+            <svg class="gauge" viewBox="0 0 200 110" aria-hidden="true">
+              <path class="gauge-bg" d="M20 100 A80 80 0 0 1 180 100" />
+              <path class="gauge-arc" id="voltArc" d="M20 100 A80 80 0 0 1 180 100" pathLength="100" stroke-dasharray="0 100" />
+            </svg>
+            <div class="gauge-num"><span id="voltVal">--</span> V</div>
+            <div class="gauge-scale"><span>0</span><span id="voltMax">-</span></div>
           </div>
-
-          <div class="metrics-row-bottom">
-            <div class="metric-box">
-              <div class="metric-title">Active Power (W)</div>
-              <div class="metric-num"><span id="powerVal">--</span> W</div>
+          <div class="metric-box">
+            <div class="metric-title">Current</div>
+            <svg class="gauge" viewBox="0 0 200 110" aria-hidden="true">
+              <path class="gauge-bg" d="M20 100 A80 80 0 0 1 180 100" />
+              <path class="gauge-arc" id="currArc" d="M20 100 A80 80 0 0 1 180 100" pathLength="100" stroke-dasharray="0 100" />
+            </svg>
+            <div class="gauge-num"><span id="currVal">--</span> A</div>
+            <div class="gauge-scale"><span>0</span><span id="currMax">-</span></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">Active Power</div>
+            <svg class="gauge" viewBox="0 0 200 110" aria-hidden="true">
+              <path class="gauge-bg" d="M20 100 A80 80 0 0 1 180 100" />
+              <path class="gauge-arc" id="powerArc" d="M20 100 A80 80 0 0 1 180 100" pathLength="100" stroke-dasharray="0 100" />
+            </svg>
+            <div class="gauge-num"><span id="powerVal">--</span> W</div>
+            <div class="gauge-scale"><span>0</span><span id="powerMax">-</span></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-title">Temperature</div>
+            <div class="temp-stage">
+              <div class="thermometer-track" title="Temperature Scale (-2°C to 40°C)">
+                <div id="thermometerFill" class="thermometer-fill"></div>
+              </div>
+              <div>
+                <div class="gauge-num"><span id="tempVal">--</span> °C</div>
+                <span id="gaugeState" class="temp-caption">Waiting for data</span>
+              </div>
             </div>
           </div>
         </section>

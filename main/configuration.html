@@ -36,24 +36,7 @@
         </div>
 
         <section class="card-panel">
-          <h3>Quick Setup</h3>
-          <p class="help-text">Pick what you keep in this chiller and its size. We fill in the safety limits for you.</p>
-
-          <div class="field-group">
-            <label>1. What is inside this chiller?</label>
-            <div class="preset-grid" id="presetGrid"></div>
-          </div>
-
-          <div class="field-group">
-            <label>2. How big is it?</label>
-            <div class="segmented" id="sizeSeg"></div>
-          </div>
-
-          <div class="preset-summary" id="presetSummary" hidden></div>
-        </section>
-
-        <section class="card-panel">
-          <h3>Chiller &amp; Alerts</h3>
+          <h3>Your Chiller</h3>
           <div class="form-stack">
             <div class="field-group">
               <label for="deviceSelect">Chiller</label>
@@ -72,7 +55,29 @@
               <label for="chillerNameInput">Chiller name (optional)</label>
               <input type="text" id="chillerNameInput" placeholder="Cake display, front counter" maxlength="60" />
             </div>
+          </div>
+        </section>
 
+        <section class="card-panel">
+          <h3>Quick Setup</h3>
+          <p class="help-text">Pick what you keep in this chiller and its size. We fill in the safety limits for you.</p>
+
+          <div class="field-group">
+            <label>1. What is inside this chiller?</label>
+            <div class="preset-grid" id="presetGrid"></div>
+          </div>
+
+          <div class="field-group">
+            <label>2. How big is it?</label>
+            <div class="segmented" id="sizeSeg"></div>
+          </div>
+
+          <div class="preset-summary" id="presetSummary" hidden></div>
+        </section>
+
+        <section class="card-panel">
+          <h3>Limits &amp; Alerts</h3>
+          <div class="form-stack">
             <div class="field-group">
               <label for="alertEmailInput">Alert email (the owner of this chiller)</label>
               <input type="email" id="alertEmailInput" placeholder="retailer@example.com" />
@@ -99,14 +104,14 @@
           </div>
         </section>
 
-        <section class="card-panel">
-          <h3>Hardware Simulation (Testing) - <span id="simTarget">selected chiller</span></h3>
+        <details class="card-panel advanced">
+          <summary>Hardware Simulation (Testing) - <span id="simTarget">selected chiller</span></summary>
           <div class="btn-row">
             <button type="button" id="simNormalBtn" class="btn-outline">Simulate Normal</button>
             <button type="button" id="simWarningBtn" class="btn-outline">Simulate High Temp</button>
             <button type="button" id="simCriticalBtn" class="btn-outline">Simulate Overcurrent</button>
           </div>
-        </section>
+        </details>
       </main>
     </div>
 

@@ -38,6 +38,8 @@
             <select id="deviceSelect"></select>
           </div>
           <button type="button" id="exportCsvBtn" class="btn-primary">Export to CSV</button>
+          <button type="button" id="deleteSelectedBtn" class="btn-outline" disabled>Delete Selected</button>
+          <button type="button" id="deleteAllBtn" class="btn-outline btn-danger">Delete All</button>
         </div>
 
         <section class="card-panel">
@@ -45,6 +47,7 @@
             <table>
               <thead>
                 <tr>
+                  <th><input type="checkbox" id="selectAll" aria-label="Select all shown" /></th>
                   <th>Timestamp (GMT+8)</th>
                   <th>Chiller</th>
                   <th>Temperature (°C)</th>
@@ -52,6 +55,7 @@
                   <th>Current (A)</th>
                   <th>Active Power (W)</th>
                   <th>Status</th>
+                  <th>Action</th>
                 </tr>
               </thead>
               <tbody id="logTableBody"></tbody>

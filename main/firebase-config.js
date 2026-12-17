@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 // Values come from the .env file in the project root (see .env.example).
 // Vite only exposes variables that start with VITE_.
@@ -38,8 +38,16 @@ export function initNavigationAuth() {
   const savedEmail = sessionStorage.getItem("chillsense_email");
   const topAuthLink = document.getElementById("topAuthLink");
   if (savedEmail && topAuthLink) {
-    topAuthLink.textContent = savedEmail;
+    topAuthLink.textContent = "My Store"; // shown until a store name is available
     topAuthLink.href = "setting.html";
+
+    const uid = sessionStorage.getItem("chillsense_uid");
+    if (uid) {
+      // Live listener: updates as soon as the name is saved in Setting
+      onValue(ref(db, `Users/${uid}/storeName`), (snap) => {
+        topAuthLink.textContent = snap.val() || "My Store";
+      });
+    }
   }
 
   const logoutBtn = document.getElementById("logoutBtn");

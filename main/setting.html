@@ -36,26 +36,51 @@
         </div>
 
         <section class="card-panel">
+          <h3>Profile</h3>
           <div class="form-stack">
             <div class="field-group">
-              <label for="networkConfigInput">Network Configuration</label>
-              <input type="text" id="networkConfigInput" value="Localhost + Firebase Realtime Database (chillsense-47c86)" />
+              <label for="fullName">Full name</label>
+              <input type="text" id="fullName" />
             </div>
-
             <div class="field-group">
-              <label for="apiGatewayInput">Notification API Gateways</label>
-              <input type="text" id="apiGatewayInput" placeholder="SMTP Email API Key / Endpoint" />
+              <label for="storeName">Store name</label>
+              <input type="text" id="storeName" />
             </div>
-
             <div class="field-group">
-              <label for="accountInput">Account Management</label>
-              <input type="text" id="accountInput" readonly />
+              <label for="phone">Phone number</label>
+              <input type="tel" id="phone" />
             </div>
-
+            <div class="field-group">
+              <label for="address">Store address</label>
+              <input type="text" id="address" />
+            </div>
             <div class="btn-row">
-              <button type="button" id="saveSettingBtn" class="btn-primary">Save Settings</button>
+              <button type="button" id="saveProfileBtn" class="btn-primary" disabled>Save Profile</button>
             </div>
           </div>
+        </section>
+
+        <section class="card-panel">
+          <h3>Account &amp; Security</h3>
+          <div class="form-stack">
+            <div class="field-group">
+              <label for="accountEmail">Email</label>
+              <input type="email" readonly id="accountEmail" />
+            </div>
+            <div class="btn-row">
+              <button type="button" id="resetPwBtn" class="btn-outline" disabled>Send password reset email</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card-panel">
+          <h3>Notifications</h3>
+          <label><input type="checkbox" id="emailAlerts" checked /> Email alerts for all chillers</label>
+        </section>
+
+        <section class="card-panel">
+          <h3>About ChillSense</h3>
+          <p class="help-text">IoT-based smart chiller system for real-time temperature and energy monitoring.</p>
         </section>
       </main>
     </div>

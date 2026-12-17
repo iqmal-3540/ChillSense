@@ -84,6 +84,9 @@ function clearStatus(deviceId) {
     .catch((err) => console.error(`[${deviceId}] could not clear alert_status: ${err.message}`));
 }
 
+let emailAlertsOn = true; // switch on the Setting page
+db.ref("preferences/email_alerts").on("value", (snap) => { emailAlertsOn = snap.val() !== false; });
+
 async function handleReading(deviceId, data) {
   if (!data || typeof data !== "object") return;
 
@@ -96,6 +99,11 @@ async function handleReading(deviceId, data) {
   if (result.level === "NORMAL" && (!prev || prev.level !== "NORMAL")) clearStatus(deviceId);
 
   if (action === "none") return;
+
+  if (!emailAlertsOn) {
+    if (action === "alert") writeStatus(deviceId, { ok: false, level: result.level, error: "Email alerts are turned off in Setting" });
+    return;
+  }
 
   const label = chillerLabel(deviceId);
   const reasonText = result.reasons.map((r) => r.label).join(" + ");

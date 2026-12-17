@@ -5,7 +5,7 @@ import { toGmt8, DISPLAY_TZ_LABEL } from "./time.js";
 
 initNavigationAuth();
 
-const EMPTY_TELEMETRY = { current_temp: 0, voltage: 0, current_draw: 0, active_power: 0, timestamp: "-" };
+const EMPTY_TELEMETRY = { empty: true, current_temp: 0, voltage: 0, current_draw: 0, active_power: 0, timestamp: "-" };
 
 let deviceId = "";
 let tempThreshold = 8.0;
@@ -103,7 +103,42 @@ function renderDashboard(data) {
     title.textContent = "SYSTEM NORMAL";
     desc.textContent = "All thermal and electrical parameters are within safe limits.";
   }
+  renderTempGauge(data, temp);
+
+  const hasData = !data.empty;
+  setArc("volt", hasData ? volt : 0, 300);
+  setArc("curr", hasData ? curr : 0, Math.ceil(Math.max(currThreshold * 1.5, curr)), curr > currThreshold);
+  setArc("power", hasData ? power : 0, Math.ceil(Math.max(1000, power) / 500) * 500);
+  if (!hasData) ["voltVal", "currVal", "powerVal"].forEach((id) => { document.getElementById(id).textContent = "--"; });
   renderAlertNotice();
+}
+
+function setArc(name, value, max, danger = false) {
+  const pct = Math.max(0, Math.min(100, (value / max) * 100)) || 0;
+  const arc = document.getElementById(`${name}Arc`);
+  arc.setAttribute("stroke-dasharray", `${pct} 100`);
+  arc.classList.toggle("is-danger", danger);
+  document.getElementById(`${name}Max`).textContent = max;
+}
+
+function renderTempGauge(data, temp) {
+  const hasData = !data.empty && data.current_temp != null; // timestamp not required
+  const warm = hasData && temp > tempThreshold;
+  // Map -2..40°C to bar height (12%..95%)
+  const pct = hasData ? Math.max(12, Math.min(95, ((temp + 2) / 42) * 100)) : 0;
+  const fill = document.getElementById("thermometerFill");
+
+  fill.style.height = `${pct}%`;
+  fill.classList.toggle("is-warm", warm);
+  document.getElementById("tempVal").textContent = hasData ? temp.toFixed(1) : "--";
+  document.getElementById("gaugeState").textContent =
+    !hasData ? "Waiting for data" : warm ? "Above Threshold" : "Optimal Chilling";
+
+  const badge = document.getElementById("gaugeBadge");
+  const level = hasData ? currentLevel : "WAITING";
+  badge.textContent = level;
+  badge.className = `status-pill pill-${level.toLowerCase()}`;
+  document.getElementById("gaugeDevice").textContent = selectEl.selectedOptions[0]?.textContent || deviceId;
 }
 
 function renderAlertNotice() {
