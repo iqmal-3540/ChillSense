@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview",
     "alerts": "npm --prefix alert-server start",
-    "dev:all": "concurrently -k -n web,alerts -c cyan,yellow \"vite\" \"npm --prefix alert-server start\"",
+    "dev:all": "concurrently -k -n web,alerts -c cyan,yellow \"vite --host 0.0.0.0\" \"npm --prefix alert-server start\"",
     "postinstall": "npm --prefix alert-server install"
   },
   "dependencies": {

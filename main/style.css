@@ -205,3 +205,42 @@ tbody tr:nth-child(even) { background: var(--surface-tint); }
   .temp-card .thermometer-track { height: 140px; }
   .temp-card .temp-stage { gap: 18px; }
 }
+
+/* Phone layout */
+@media (max-width: 600px) {
+  html, body { min-width: 320px; }
+  .top-nav { height: auto; min-height: 54px; padding: 10px 14px; gap: 12px; flex-wrap: wrap; }
+  .top-links { gap: 14px; font-size: 12px; }
+  .workspace { display: flex; flex-direction: column; }
+  .sidebar { gap: 6px; padding: 8px 10px; scrollbar-width: thin; }
+  .side-link { flex: 0 0 auto; padding: 9px 11px; font-size: 13px; white-space: nowrap; }
+  .side-logout { margin-left: 0; }
+  .main-panel { gap: 16px; padding: 18px 12px 28px; }
+  .page-header-row { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+  .page-title { font-size: 27px; }
+  .chiller-picker { justify-self: end; }
+  .chiller-picker select { max-width: 145px; padding: 10px 30px 10px 10px; }
+  .sync-badge { grid-column: 1 / -1; width: fit-content; max-width: 100%; border-radius: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+  .status-banner { padding: 18px 14px; }
+  .status-banner h2 { font-size: 19px; }
+  .status-sub { font-size: 13px; line-height: 1.45; }
+  .mockup-header { align-items: center; }
+  .gauge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gauge-grid .temp-card { grid-column: 1 / -1; }
+  .gauge-grid .metric-box { min-width: 0; padding: 14px 12px; border-radius: 15px; }
+  .gauge-grid .metric-title { font-size: 12px; }
+  .gauge { margin-top: 8px; }
+  .gauge-num { font-size: clamp(20px, 6vw, 26px); }
+  .gauge-scale { font-size: 11px; }
+  .temp-card .temp-stage { gap: 16px; }
+  .bottom-bar { height: 8px; }
+}
+
+@media (max-width: 360px) {
+  .top-nav { align-items: flex-start; }
+  .top-links { width: 100%; justify-content: space-between; }
+  .page-header-row { grid-template-columns: 1fr; }
+  .chiller-picker { justify-self: start; }
+  .gauge-grid { grid-template-columns: 1fr; }
+  .gauge-grid .temp-card { grid-column: auto; }
+}
