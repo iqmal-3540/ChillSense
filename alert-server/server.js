@@ -24,6 +24,7 @@ const DATABASE_URL = requireEnv("FIREBASE_DATABASE_URL");
 const CREDENTIALS_PATH = requireEnv("GOOGLE_APPLICATION_CREDENTIALS");
 
 const PORT = Number(env.PORT || 3001);
+const CHILLER_ID = (env.CHILLER_ID || "chiller_01").trim();
 const COOLDOWN_MS = Number(env.ALERT_COOLDOWN_MINUTES || 5) * 60_000;
 const SEND_RECOVERY = String(env.SEND_RECOVERY_EMAIL || "false").toLowerCase() === "true";
 const FALLBACK_EMAIL = (env.ALERT_FALLBACK_EMAIL || "").trim();
@@ -135,9 +136,10 @@ db.ref("settings").on("value", (snap) => {
   console.log(`Settings loaded for ${Object.keys(allSettings).length} device(s).`);
 });
 
-// child_added also fires once for every existing device at startup.
-db.ref("live_data").on("child_added", (snap) => handleReading(snap.key, snap.val()));
-db.ref("live_data").on("child_changed", (snap) => handleReading(snap.key, snap.val()));
+// This installation monitors a single configured chiller.
+db.ref(`live_data/${CHILLER_ID}`).on("value", (snap) => {
+  if (snap.exists()) handleReading(CHILLER_ID, snap.val());
+});
 
 // ---------- HTTP API ----------
 const app = express();
@@ -179,6 +181,7 @@ app.post("/api/test-email", async (req, res) => {
 // Listen on IPv4 AND IPv6 loopback, because the browser may resolve "localhost" to either one.
 app.listen(PORT, "127.0.0.1", () => {
   console.log(`ChillSense alert server running on http://localhost:${PORT}`);
+  console.log(`Monitoring chiller: ${CHILLER_ID}`);
   console.log(`Cooldown: ${COOLDOWN_MS / 60_000} min | Recovery emails: ${SEND_RECOVERY}`);
   transporter.verify().then(
     () => console.log("Gmail SMTP connection OK."),

@@ -46,21 +46,28 @@ body { min-height: 100vh; display: flex; justify-content: center; align-items: c
 .login-footer a:hover { text-decoration: underline; }
 .password-wrapper { position: relative; display: flex; align-items: center; }
 .password-wrapper input { padding-right: 46px; }
-.toggle-password { position: absolute; right: 10px; background: none; border: none; font-size: 16px; cursor: pointer; padding: 4px; opacity: .7; }
+.toggle-password { position: absolute; right: 4px; min-width: 44px; min-height: 44px; background: none; border: none; font-size: 16px; cursor: pointer; padding: 4px; opacity: .7; touch-action: manipulation; }
 .toggle-password:hover { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; } }
 
 /* Password strength meter */
 .pw-meter { margin-top: 10px; }
 .pw-bars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.pw-bars span { height: 6px; border-radius: 999px; background: var(--border-soft); transition: background .25s; }
+.pw-bars span { height: 7px; border-radius: 999px; background: var(--border-soft); transition: background .25s; }
 .pw-meter[data-level="1"] .pw-bars span.on { background: #dc2626; }
-.pw-meter[data-level="2"] .pw-bars span.on { background: #d97706; }
-.pw-meter[data-level="3"] .pw-bars span.on { background: var(--fresh-sky); }
-.pw-meter[data-level="4"] .pw-bars span.on { background: var(--cornflower-ocean); }
+.pw-meter[data-level="2"] .pw-bars span.on { background: #f97316; }
+.pw-meter[data-level="3"] .pw-bars span.on { background: #eab308; }
+.pw-meter[data-level="4"] .pw-bars span.on { background: #16a34a; }
 .pw-label { min-height: 18px; margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .pw-rules { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; margin-top: 4px; font-size: 12px; color: var(--muted); }
 .pw-rules li::before { content: "○"; margin-right: 6px; }
 .pw-rules li.ok { color: var(--cornflower-ocean); }
 .pw-rules li.ok::before { content: "●"; }
 @media (max-width: 420px) { .pw-rules { grid-template-columns: 1fr; } }
+
+@media (max-width: 600px) {
+  body { padding: 14px; }
+  .login-card { padding: 28px 20px 22px; }
+  .brand-header::before { width: 52px; height: 52px; margin-bottom: 12px; }
+  .brand-header h1 { font-size: 23px; }
+}

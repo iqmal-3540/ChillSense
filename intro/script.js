@@ -32,13 +32,13 @@ function updateMockupDisplay(temp) {
     fillEl.classList.add("is-warm");
     badgeEl.className = "status-pill pill-warm";
     badgeEl.textContent = "WARNING";
-    stateEl.textContent = "Above Threshold";
+    stateEl.textContent = "Too warm";
   } else {
     ringEl.classList.remove("is-warm");
     fillEl.classList.remove("is-warm");
     badgeEl.className = "status-pill pill-normal";
     badgeEl.textContent = "NORMAL";
-    stateEl.textContent = "Optimal Chilling";
+    stateEl.textContent = "Good and cold";
   }
 }
 
@@ -51,7 +51,7 @@ setInterval(() => {
 
 toggleBtn.addEventListener("click", () => {
   autoStream = !autoStream;
-  toggleBtn.textContent = autoStream ? "Auto Stream: ON" : "Auto Stream: OFF";
+  toggleBtn.textContent = autoStream ? "Live demo: on" : "Live demo: off";
   toggleBtn.classList.toggle("active-chip", autoStream);
 });
 

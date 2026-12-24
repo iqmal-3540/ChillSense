@@ -99,3 +99,36 @@ body { background: var(--bg-light); color: var(--yale-blue); line-height: 1.5; -
   .temp-readout { font-size: 42px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .thermometer-fill, .temp-ring { transition: none; } }
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-ghost { padding: 11px 22px; border-radius: 999px; border: 1px solid var(--cornflower-ocean); color: var(--cornflower-ocean); text-decoration: none; font-weight: 500; }
+.section { scroll-margin-top: 56px; }
+
+/* Phone: headline, temperature, then buttons */
+@media (max-width: 600px) {
+  .container { padding: 0 16px; }
+  .nav-links a:not(.btn-nav) { display: none; }
+  .hero { padding: 16px 0 36px; }
+  .hero-grid { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .hero-copy { display: contents; }
+  .hero h1 { order: 1; font-size: 26px; line-height: 1.15; text-align: center; }
+  .mockup-wrapper { order: 2; }
+  .hero-actions { order: 3; margin: 0; flex-direction: column; text-align: center; }
+  .hero-desc { order: 4; margin: 0; font-size: 15px; }
+  .hero-highlights { order: 5; margin: 0; font-size: 14px; }
+  .mockup-card { padding: 16px; border-radius: 20px; }
+  .mockup-metrics { display: none; }
+  .mockup-controls { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+  .btn-chip { min-height: 44px; padding: 9px 12px; touch-action: manipulation; }
+  .temp-stage { margin: 12px 0 0; }
+  .temp-ring { width: 150px; height: 150px; }
+  .temp-readout { font-size: 38px; }
+  .thermometer-track { height: 140px; }
+  .btn-secondary, .btn-ghost { font-size: 15px; padding: 11px 20px; }
+  .section { padding: 36px 0; }
+  .section-head { margin-bottom: 20px; }
+  .section-head h2 { font-size: 22px; }
+  .info-card, .arch-box { padding: 18px; }
+  .info-card h3, .arch-box h3 { font-size: 17px; }
+  .info-card p, .arch-box p { font-size: 15px; }
+}

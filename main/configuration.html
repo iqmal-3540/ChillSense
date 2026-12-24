@@ -11,7 +11,7 @@
   <div class="app-shell">
     <header class="top-nav">
       <div class="brand-box">
-        <span class="logo-mark" aria-hidden="true">❄︎</span>
+        <span class="logo-mark" aria-hidden="true">❄️</span>
         <span class="brand-name">ChillSense</span>
       </div>
       <nav class="top-links">
@@ -31,81 +31,47 @@
       </aside>
 
       <main class="main-panel">
-        <div class="page-header-row">
-          <h1 class="page-title">Configuration</h1>
-        </div>
+        <div class="page-header-row"><h1 class="page-title">Configuration</h1></div>
 
         <section class="card-panel">
-          <h3>Your Chiller</h3>
-          <div class="form-stack">
-            <div class="field-group">
-              <label for="deviceSelect">Chiller</label>
-              <select id="deviceSelect"></select>
-            </div>
-
-            <div class="field-group">
-              <label for="newChillerInput">Add a new chiller (ID from your device, e.g. chiller_02)</label>
-              <div class="inline-add">
-                <input type="text" id="newChillerInput" placeholder="chiller_02" maxlength="40" />
-                <button type="button" id="addChillerBtn" class="btn-outline">Add</button>
-              </div>
-            </div>
-
-            <div class="field-group">
-              <label for="chillerNameInput">Chiller name (optional)</label>
-              <input type="text" id="chillerNameInput" placeholder="Cake display, front counter" maxlength="60" />
-            </div>
+          <h3>Chiller Setup</h3>
+          <p class="help-text">This account monitors one chiller (<strong>chiller_01</strong>).</p>
+          <div class="field-group">
+            <label for="chillerNameInput">Chiller name (optional)</label>
+            <input type="text" id="chillerNameInput" placeholder="Cake display, front counter" maxlength="60" />
           </div>
         </section>
 
         <section class="card-panel">
-          <h3>Quick Setup</h3>
-          <p class="help-text">Pick what you keep in this chiller and its size. We fill in the safety limits for you.</p>
-
-          <div class="field-group">
-            <label>1. What is inside this chiller?</label>
-            <div class="preset-grid" id="presetGrid"></div>
-          </div>
-
-          <div class="field-group">
-            <label>2. How big is it?</label>
-            <div class="segmented" id="sizeSeg"></div>
-          </div>
-
-          <div class="preset-summary" id="presetSummary" hidden></div>
-        </section>
-
-        <section class="card-panel">
-          <h3>Limits &amp; Alerts</h3>
+          <h3>Temperature Warning</h3>
+          <p class="help-text">When the reading is above this threshold, the dashboard shows a warning and the alert service can email you.</p>
           <div class="form-stack">
             <div class="field-group">
-              <label for="alertEmailInput">Alert email (the owner of this chiller)</label>
+              <label for="tempLimitInput">Warn when temperature is above (°C)</label>
+              <input type="number" id="tempLimitInput" step="0.1" inputmode="decimal" value="8.0" required />
+            </div>
+            <div class="field-group">
+              <label for="alertEmailInput">Alert email</label>
               <input type="email" id="alertEmailInput" placeholder="retailer@example.com" />
             </div>
-
             <details class="advanced">
-              <summary>Advanced limits (auto-filled, change only if you need to)</summary>
+              <summary>Optional electrical alert limit</summary>
               <div class="form-stack">
                 <div class="field-group">
-                  <label for="tempLimitInput">Max Temperature Limit (°C)</label>
-                  <input type="number" id="tempLimitInput" step="0.1" value="5.0" />
-                </div>
-                <div class="field-group">
-                  <label for="currLimitInput">Max Current Limit (A)</label>
+                  <label for="currLimitInput">Maximum current (A)</label>
                   <input type="number" id="currLimitInput" step="0.1" value="5.0" />
                 </div>
               </div>
             </details>
-
             <div class="btn-row">
-              <button type="button" id="saveThresholdBtn" class="btn-primary">Save</button>
+              <button type="button" id="saveThresholdBtn" class="btn-primary">Save threshold</button>
               <button type="button" id="testEmailBtn" class="btn-outline">Send test email</button>
             </div>
           </div>
         </section>
 
         <details class="card-panel advanced">
-          <summary>Hardware Simulation (Testing) - <span id="simTarget">selected chiller</span></summary>
+          <summary>Hardware Simulation (Testing) - <span id="simTarget">chiller_01</span></summary>
           <div class="btn-row">
             <button type="button" id="simNormalBtn" class="btn-outline">Simulate Normal</button>
             <button type="button" id="simWarningBtn" class="btn-outline">Simulate High Temp</button>
@@ -114,10 +80,8 @@
         </details>
       </main>
     </div>
-
     <footer class="bottom-bar"></footer>
   </div>
-
   <script type="module" src="configuration.js"></script>
 </body>
 </html>

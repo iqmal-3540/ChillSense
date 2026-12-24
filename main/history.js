@@ -1,28 +1,19 @@
 import { ref, onValue, query, limitToLast, remove, get, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { db, initNavigationAuth } from "./firebase-config.js";
-import { DEFAULT_DEVICE, getSelectedDevice, setSelectedDevice, watchDevices, fillSelect, deviceLabel } from "./chillers.js";
+import { DEFAULT_DEVICE } from "./chillers.js";
 import { toGmt8, fileStamp } from "./time.js";
 
 initNavigationAuth();
 
-const selectEl = document.getElementById("deviceSelect");
-let selected = getSelectedDevice(); // "" = all chillers
+const selected = DEFAULT_DEVICE;
 let allSettings = {};
 let historyList = [];
 const checked = new Set(); // record keys ticked by the user (survives live refresh)
 const selectAllEl = document.getElementById("selectAll");
 const deleteSelectedBtn = document.getElementById("deleteSelectedBtn");
 
-watchDevices((ids, settings) => {
-  allSettings = settings;
-  fillSelect(selectEl, ids, settings, selected, { all: true });
-  renderTable();
-});
-
-selectEl.addEventListener("change", () => {
-  selected = selectEl.value;
-  checked.clear();
-  if (selected) setSelectedDevice(selected);
+onValue(ref(db, `settings/${DEFAULT_DEVICE}`), (snapshot) => {
+  allSettings = { [DEFAULT_DEVICE]: snapshot.val() || {} };
   renderTable();
 });
 
@@ -69,7 +60,6 @@ function renderTable() {
     tr.innerHTML = `
       <td><input type="checkbox" class="row-check" aria-label="Select record" /></td>
       <td>${toGmt8(item.timestamp)}</td>
-      <td></td>
       <td>${temp.toFixed(1)}</td>
       <td>${volt.toFixed(1)}</td>
       <td>${curr.toFixed(2)}</td>
@@ -77,7 +67,6 @@ function renderTable() {
       <td><span class="badge badge-${st}">${st}</span></td>
       <td><button type="button" class="btn-delete">Delete</button></td>
     `;
-    tr.children[2].textContent = deviceLabel(idOf(item), allSettings); // textContent: chiller names are user-typed
     tr.querySelector(".btn-delete").addEventListener("click", () => deleteLog(item));
     const box = tr.querySelector(".row-check");
     box.dataset.key = item.key;

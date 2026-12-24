@@ -1,13 +1,14 @@
 import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 import { db, initNavigationAuth } from "./firebase-config.js";
-import { DEFAULT_DEVICE, getSelectedDevice, setSelectedDevice, watchDevices, fillSelect } from "./chillers.js";
+import { DEFAULT_DEVICE } from "./chillers.js";
 import { toGmt8, DISPLAY_TZ_LABEL } from "./time.js";
 
 initNavigationAuth();
 
 const EMPTY_TELEMETRY = { empty: true, current_temp: 0, voltage: 0, current_draw: 0, active_power: 0, timestamp: "-" };
 
-let deviceId = "";
+const deviceId = DEFAULT_DEVICE;
+let deviceLabelText = DEFAULT_DEVICE;
 let tempThreshold = 8.0;
 let currThreshold = 5.0;
 let latestTelemetry = { ...EMPTY_TELEMETRY };
@@ -16,21 +17,7 @@ let currentLevel = "NORMAL";
 let unsubscribers = [];
 
 const dbStatusEl = document.getElementById("dbStatus");
-const selectEl = document.getElementById("deviceSelect");
-
-watchDevices((ids, settings) => {
-  if (ids.length === 0) ids = [DEFAULT_DEVICE];
-  const saved = getSelectedDevice();
-  const wanted = ids.includes(deviceId) ? deviceId : ids.includes(saved) ? saved : ids[0];
-  fillSelect(selectEl, ids, settings, wanted);
-  if (wanted !== deviceId) selectDevice(wanted);
-});
-
-selectEl.addEventListener("change", () => selectDevice(selectEl.value));
-
-function selectDevice(id) {
-  deviceId = id;
-  setSelectedDevice(id);
+function selectDevice() {
   unsubscribers.forEach((off) => off());
   unsubscribers = [];
 
@@ -41,8 +28,9 @@ function selectDevice(id) {
   renderDashboard(latestTelemetry);
 
   unsubscribers.push(
-    onValue(ref(db, `settings/${id}`), (snapshot) => {
+    onValue(ref(db, `settings/${deviceId}`), (snapshot) => {
       const data = snapshot.val() || {};
+      deviceLabelText = data.name ? `${data.name} (${deviceId})` : deviceId;
       tempThreshold = Number(data.temp_threshold ?? 8.0);
       currThreshold = Number(data.current_threshold ?? 5.0);
       renderDashboard(latestTelemetry);
@@ -51,7 +39,7 @@ function selectDevice(id) {
 
   unsubscribers.push(
     onValue(
-      ref(db, `live_data/${id}`),
+      ref(db, `live_data/${deviceId}`),
       (snapshot) => {
         dbStatusEl.textContent = "Connected";
         latestTelemetry = snapshot.exists() ? snapshot.val() : { ...EMPTY_TELEMETRY };
@@ -63,7 +51,7 @@ function selectDevice(id) {
 
   // Written by the alert server whenever it sends (or fails to send) an alert email.
   unsubscribers.push(
-    onValue(ref(db, `alert_status/${id}`), (snapshot) => {
+    onValue(ref(db, `alert_status/${deviceId}`), (snapshot) => {
       alertStatus = snapshot.exists() ? snapshot.val() : null;
       renderAlertNotice();
     })
@@ -144,8 +132,10 @@ function renderTempGauge(data, temp) {
   const level = hasData ? currentLevel : "WAITING";
   badge.textContent = level;
   badge.className = `status-pill pill-${level.toLowerCase()}`;
-  document.getElementById("gaugeDevice").textContent = selectEl.selectedOptions[0]?.textContent || deviceId;
+  document.getElementById("gaugeDevice").textContent = deviceLabelText;
 }
+
+selectDevice();
 
 function renderAlertNotice() {
   const box = document.getElementById("alertNotice");
